@@ -4,10 +4,10 @@ Desain skema database relasional PostgreSQL untuk platform e-commerce **RevoShop
 
 ## Struktur Repository
 
-- `schema.sql` — Definisi seluruh tabel (`users`, `categories`, `products`, `orders`, `order_items`), tipe data, Primary Key, dan Foreign Key.
-- `seed.sql` — Data sampel awal untuk mengisi seluruh tabel.
-- `queries.sql` — Kumpulan query untuk menguji data dan relasi antar tabel.
-- `.gitignore` — Daftar file/folder yang diabaikan oleh Git.
+- `schema.sql` = Definisi seluruh tabel (`users`, `categories`, `products`, `orders`, `order_items`), tipe data, Primary Key, dan Foreign Key.
+- `seed.sql` = Data sampel awal untuk mengisi seluruh tabel.
+- `queries.sql` = Kumpulan query untuk menguji data dan relasi antar tabel.
+- `.gitignore` = Daftar file/folder yang diabaikan oleh Git.
 
 ## Prasyarat
 
