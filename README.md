@@ -1,6 +1,6 @@
 # RevoShop Database Design
 
-Desain skema database relasional PostgreSQL untuk platform e-commerce **RevoShop**, mencakup manajemen pengguna, kategori produk, produk, pesanan, dan item pesanan.
+Skema database PostgreSQL untuk RevoShop (platform e-commerce). Mencakup data user, kategori produk, produk, pesanan, dan item-item di dalam pesanan.
 
 ## Struktur Repository
 
