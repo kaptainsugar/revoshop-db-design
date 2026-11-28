@@ -18,5 +18,19 @@ Desain skema database relasional PostgreSQL untuk platform e-commerce **RevoShop
 
 ### 1. Clone Repository
 ```bash
-git clone [https://github.com/](https://github.com/)kaptainsugar/revoshop-db-design.git
+git clone https://github.com/kaptainsugar/revoshop-db-design.git
 cd revoshop-db-design
+```
+### 2. Buat Database di pgAdmin
+Buka pgAdmin → klik kanan **Databases** → **Create** → **Database** → beri nama `revoshop_db`
+
+### 3. Jalankan Schema & Seed Data
+```bash
+psql -U postgres -d revoshop_db -f schema.sql
+psql -U postgres -d revoshop_db -f seed.sql
+```
+
+### 4. Jalankan Query Pengujian
+```bash
+psql -U postgres -d revoshop_db -f queries.sql
+```
