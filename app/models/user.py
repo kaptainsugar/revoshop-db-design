@@ -21,11 +21,11 @@ class User(db.Model):
     created_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
-    # NOTE: `role` is added in a SECOND migration step further down in this
-    # file's history (see migrations/versions/..._add_role_column_to_user.py),
-    # generated via `flask db migrate` and applied via `flask db upgrade`,
-    # to demonstrate an incremental schema change rather than baking it into
-    # the initial migration. It is intentionally absent here for now.
+    # Added via a dedicated second migration (see migrations/versions/
+    # ..._add_role_column_to_user.py), generated via `flask db migrate` and
+    # applied via `flask db upgrade`, to demonstrate an incremental schema
+    # change rather than baking it into the initial migration.
+    role = db.Column(db.String(20), nullable=False, server_default="customer")
 
     orders = db.relationship("Order", back_populates="user")
 
@@ -35,6 +35,7 @@ class User(db.Model):
             "full_name": self.full_name,
             "email": self.email,
             "created_at": self.created_at.isoformat(),
+            "role": self.role,
         }
 
     def __repr__(self):
