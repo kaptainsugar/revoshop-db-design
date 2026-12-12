@@ -1,0 +1,18 @@
+                                        Table "public.order_items"
+    Column     |     Type      | Collation | Nullable |                      Default                       
+---------------+---------------+-----------+----------+----------------------------------------------------
+ order_item_id | integer       |           | not null | nextval('order_items_order_item_id_seq'::regclass)
+ order_id      | integer       |           | not null | 
+ product_id    | integer       |           | not null | 
+ quantity      | integer       |           | not null | 
+ unit_price    | numeric(12,2) |           | not null | 
+Indexes:
+    "order_items_pkey" PRIMARY KEY, btree (order_item_id)
+    "uq_order_items_order_product" UNIQUE CONSTRAINT, btree (order_id, product_id)
+Check constraints:
+    "ck_order_items_quantity_positive" CHECK (quantity > 0)
+    "ck_order_items_unit_price_nonneg" CHECK (unit_price >= 0::numeric)
+Foreign-key constraints:
+    "order_items_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
+    "order_items_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE RESTRICT
+

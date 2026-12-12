@@ -1,0 +1,10 @@
+ order_id |         ordered_at         |         product_name         | quantity | unit_price 
+----------+----------------------------+------------------------------+----------+------------
+        1 | 2026-12-06 12:09:09.545818 | Wireless Mechanical Keyboard |        1 |  750000.00
+        1 | 2026-12-06 12:09:09.545818 | USB-C Multiport Hub          |        1 |  320000.00
+        2 | 2026-12-08 12:09:09.545818 | Heavyweight Cotton Hoodie    |        1 |  285000.00
+        3 | 2026-12-11 12:09:09.545818 | Insulated Stainless Tumbler  |        1 |  165000.00
+        3 | 2026-12-11 12:09:09.545818 | Everyday Chino Shorts        |        1 |  195000.00
+        4 | 2026-12-12 12:09:09.545818 | Non-Slip Yoga Mat            |        1 |  210000.00
+(6 rows)
+

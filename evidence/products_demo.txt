@@ -1,0 +1,31 @@
+=== GET /products ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.13.18
+Date: Sat, 12 Dec 2026 12:09:27 GMT
+Content-Type: application/json
+Content-Length: 439
+Connection: close
+
+[{"price":750000,"product_id":1,"product_name":"Wireless Mechanical Keyboard"},{"price":320000,"product_id":2,"product_name":"USB-C Multiport Hub"},{"price":285000,"product_id":3,"product_name":"Heavyweight Cotton Hoodie"},{"price":195000,"product_id":4,"product_name":"Everyday Chino Shorts"},{"price":165000,"product_id":5,"product_name":"Insulated Stainless Tumbler"},{"price":210000,"product_id":6,"product_name":"Non-Slip Yoga Mat"}]
+
+
+=== GET /products/4 (Everyday Chino Shorts) ===
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.13.18
+Date: Sat, 12 Dec 2026 12:09:27 GMT
+Content-Type: application/json
+Content-Length: 71
+Connection: close
+
+{"price":195000,"product_id":4,"product_name":"Everyday Chino Shorts"}
+
+
+=== GET /products/999 (not found) ===
+HTTP/1.1 404 NOT FOUND
+Server: Werkzeug/3.1.9 Python/3.13.18
+Date: Sat, 12 Dec 2026 12:09:27 GMT
+Content-Type: application/json
+Content-Length: 34
+Connection: close
+
+{"error":"Product 999 not found"}
