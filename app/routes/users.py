@@ -10,10 +10,10 @@ from app.models.user import User
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
 
-@users_bp.post("/register")
+@users_bp.post("")
 def register_user():
     """
-    POST /users/register
+    POST /users
     Body (JSON): { "full_name": str, "email": str, "password": str }
     Creates a new User row and returns it.
     """

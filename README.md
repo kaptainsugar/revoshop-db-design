@@ -112,6 +112,11 @@ warm-up routes, and DB-backed User routes).
 
 Full CRUD for every module is **not** in scope here — that's Checkpoint 3.
 
+> **Superseded in Checkpoint 3:** `app/routes/products_demo.py` (the
+> hardcoded warm-up routes mentioned below) was removed and replaced by
+> the real, database-backed `app/routes/products.py` — see the
+> Checkpoint 3 section further down.
+
 > Note on naming: the Checkpoint 2 brief describes the user-identifying
 > field as `username`. Since Checkpoint 1 already defined this table with
 > `full_name`, that's the field kept in the model and routes below, rather
@@ -174,7 +179,7 @@ The API is then available at `http://127.0.0.1:5000`.
 |--------|-----------------------|-------------|-----------------------------------------------------|
 | GET    | `/products`           | hardcoded   | List all hardcoded products as JSON                  |
 | GET    | `/products/<id>`      | hardcoded   | Get one hardcoded product by id, or 404               |
-| POST   | `/users/register`     | database    | Create a `User` (`full_name`, `email`, `password`)    |
+| POST   | `/users/register`     | database    | Create a `User` (`full_name`, `email`, `password`) — *path changed to `POST /users` in Checkpoint 3, see below* |
 | GET    | `/users/<id>`         | database    | Get a `User` by id, or 404 if not found               |
 
 ## Migrations
@@ -222,3 +227,120 @@ Since this checkpoint stays local (deployment is Checkpoint 3), the
 > mentor wants a literal Postman/pgAdmin screenshot, re-run the same `curl`
 > calls in Postman and open these same tables in pgAdmin; both will show the
 > identical data captured here.
+
+---
+
+# Checkpoint 3 — Full API + Quality Assurance
+
+Module 1 · Backend Development — Checkpoint 3 of 3 (final). Completes the
+Flask layer from Checkpoint 2 into a full REST API with every CRUD module,
+login, validation, a delete-safety guard, automated tests, and config
+fully moved into `.env`.
+
+## What this checkpoint adds
+
+- **Auth** — `POST /auth/login`, checking email/password against the
+  stored hash (no session/token auth in this module — see note below).
+- **Products** — real, database-backed CRUD (`app/routes/products.py`),
+  replacing the Checkpoint 2 hardcoded demo routes entirely. Includes
+  validation and a delete guard: a product can't be deleted while it's
+  attached to any order that isn't `cancelled`.
+- **Categories** — full CRUD (`app/routes/categories.py`), including a
+  delete guard (can't delete a category that still has products).
+- **Orders** — full CRUD (`app/routes/orders.py`): placing an order prices
+  each line item at the product's *current* price, decrements stock,
+  and computes `total_amount` server-side; `GET /orders` lists only the
+  given user's orders; `GET /orders/<id>` returns the order with its
+  line items and full product details; `PUT /orders/<id>` updates status.
+- **Tests** — `tests/` has a full pytest suite for the Category endpoints
+  (happy path + error cases for all 5 operations), run against an
+  in-memory SQLite DB so it never touches your real local Postgres data.
+- **Config** — `FLASK_DEBUG` moved out of `run.py` into `.env`, alongside
+  the database URL and secret key that were already env-driven since
+  Checkpoint 2.
+
+> **Note on "logged-in user":** this module doesn't cover session/token
+> auth (JWT is optional/exploratory only). `POST /orders` and `GET /orders`
+> take `user_id` in the request body/query params instead, the same
+> pattern already used for every other POST/PUT endpoint.
+
+## Project structure (added in this checkpoint)
+
+```
+app/
+└── routes/
+    ├── auth.py        # POST /auth/login
+    ├── categories.py  # full CRUD + delete guard
+    ├── orders.py      # full CRUD, pricing + stock logic
+    ├── products.py     # full CRUD + delete guard (replaces products_demo.py)
+    └── users.py        # POST /users (brief's exact path, was /users/register)
+tests/
+├── conftest.py        # app/client fixtures, in-memory SQLite per test
+└── test_categories.py # 13 cases: happy path + error cases, all 5 operations
+```
+
+## Setup & run locally
+
+Same steps as Checkpoint 2 (see above) — `pip install -r requirements.txt`,
+copy `.env.example` to `.env`, `flask db upgrade`, `flask run`. Nothing new
+to install beyond `pytest`, which is now in `requirements.txt`.
+
+Run the test suite with:
+
+```bash
+pytest -v
+```
+
+## Endpoints (Checkpoint 3 — full set)
+
+| Method | Path                | Description                                            |
+|--------|---------------------|----------------------------------------------------------|
+| POST   | `/users`            | Register a new user                                       |
+| POST   | `/auth/login`       | Log in (email + password)                                  |
+| GET    | `/users/<id>`       | Get a user by id                                            |
+| POST   | `/products`         | Create a product                                             |
+| GET    | `/products`         | List all products                                              |
+| GET    | `/products/<id>`    | Get a product by id                                              |
+| PUT    | `/products/<id>`    | Update a product                                                   |
+| DELETE | `/products/<id>`    | Delete a product (blocked if it has active orders)                  |
+| POST   | `/categories`       | Create a category                                                     |
+| GET    | `/categories`       | List all categories                                                     |
+| GET    | `/categories/<id>`  | Get a category, with its products                                        |
+| PUT    | `/categories/<id>`  | Update a category                                                          |
+| DELETE | `/categories/<id>`  | Delete a category (blocked if it still has products)                       |
+| POST   | `/orders`           | Place a new order (`user_id` + `items: [{product_id, quantity}]`)            |
+| GET    | `/orders?user_id=`  | List all orders for that user                                                 |
+| GET    | `/orders/<id>`      | View an order with its line items and product details                          |
+| PUT    | `/orders/<id>`      | Update order status (`pending`/`paid`/`shipped`/`completed`/`cancelled`)         |
+| DELETE | `/orders/<id>`      | Delete an order                                                                   |
+
+## Features implemented
+
+- Full CRUD for products, categories, and orders.
+- The many-to-many relationship between orders and products, through
+  `order_items`, including per-line `quantity` and the `unit_price`
+  captured at order time (so later price changes don't rewrite history).
+- Data validation on every write endpoint (required fields, type checks,
+  foreign-key existence, uniqueness).
+- Error handling with try/except-equivalent guards returning meaningful
+  JSON errors and the correct HTTP status code (400/404/409) rather than
+  letting exceptions bubble up as a raw 500.
+- The deletion guard: a product can't be deleted while linked to an
+  active (non-cancelled) order; a category can't be deleted while it
+  still has products.
+
+## Technologies used
+
+Flask, SQLAlchemy (Flask-SQLAlchemy), Flask-Migrate, PostgreSQL, pgAdmin,
+pytest, python-dotenv.
+
+## Postman + pgAdmin evidence for this checkpoint
+
+> ⚠️ **To-do for you, not Claude:** your Checkpoint 2 mentor feedback
+> specifically asked for *real* Postman/pgAdmin screenshots this time,
+> not script-rendered ones. Once you've run `flask run` locally against
+> your real Postgres DB, capture and drop into `evidence/`:
+> - Postman requests for GET, POST, PUT, and DELETE (pick one module,
+>   e.g. Products, and show all four against your running local server).
+> - A pgAdmin screenshot of the local tables after a few of those
+>   requests, so the data visibly matches what Postman shows.
