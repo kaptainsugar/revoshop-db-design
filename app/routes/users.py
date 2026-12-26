@@ -1,6 +1,4 @@
-"""
-Database-backed User routes: register (POST) and retrieve (GET).
-"""
+"""User routes -- register a new account and look one up by id."""
 from flask import Blueprint, jsonify, request
 from werkzeug.security import generate_password_hash
 
@@ -12,11 +10,7 @@ users_bp = Blueprint("users", __name__, url_prefix="/users")
 
 @users_bp.post("")
 def register_user():
-    """
-    POST /users
-    Body (JSON): { "full_name": str, "email": str, "password": str }
-    Creates a new User row and returns it.
-    """
+    """Register a new user with full_name, email and password."""
     data = request.get_json(silent=True) or {}
     full_name = data.get("full_name")
     email = data.get("email")
@@ -44,7 +38,7 @@ def register_user():
 
 @users_bp.get("/<int:user_id>")
 def get_user(user_id):
-    """GET /users/<id> -> user as JSON, or 404 if not found."""
+    """Look up a user by id."""
     user = db.session.get(User, user_id)
     if user is None:
         return jsonify({"error": f"User {user_id} not found"}), 404

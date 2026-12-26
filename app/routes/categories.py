@@ -1,5 +1,6 @@
 """
-Category CRUD. Mounted at /categories.
+CRUD for categories. Pretty much the simplest table in the app since
+categories don't depend on anything else -- products depend on them.
 """
 from flask import Blueprint, jsonify, request
 
@@ -11,14 +12,14 @@ categories_bp = Blueprint("categories", __name__, url_prefix="/categories")
 
 @categories_bp.get("")
 def list_categories():
-    """GET /categories -> all categories as JSON."""
+    """Return every category."""
     categories = Category.query.all()
     return jsonify([c.to_dict() for c in categories]), 200
 
 
 @categories_bp.get("/<int:category_id>")
 def get_category(category_id):
-    """GET /categories/<id> -> category + its products, or 404 JSON."""
+    """Return one category, plus the products inside it."""
     category = db.session.get(Category, category_id)
     if category is None:
         return jsonify({"error": f"Category {category_id} not found"}), 404
@@ -30,10 +31,7 @@ def get_category(category_id):
 
 @categories_bp.post("")
 def create_category():
-    """
-    POST /categories
-    Body (JSON): { "category_name": str, "description"?: str }
-    """
+    """Create a category. Needs category_name, description is optional."""
     data = request.get_json(silent=True) or {}
     category_name = data.get("category_name")
     description = data.get("description")
@@ -55,7 +53,7 @@ def create_category():
 
 @categories_bp.put("/<int:category_id>")
 def update_category(category_id):
-    """PUT /categories/<id> -> update category_name and/or description."""
+    """Update a category's name and/or description."""
     category = db.session.get(Category, category_id)
     if category is None:
         return jsonify({"error": f"Category {category_id} not found"}), 404
@@ -87,10 +85,7 @@ def update_category(category_id):
 
 @categories_bp.delete("/<int:category_id>")
 def delete_category(category_id):
-    """
-    DELETE /categories/<id>
-    Blocked (409) if the category still has products attached to it.
-    """
+    """Delete a category -- but not if it still has products in it."""
     category = db.session.get(Category, category_id)
     if category is None:
         return jsonify({"error": f"Category {category_id} not found"}), 404

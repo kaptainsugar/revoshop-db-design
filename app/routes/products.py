@@ -1,6 +1,6 @@
 """
-Real, database-backed Product CRUD (replaces the Checkpoint-2 hardcoded
-demo routes). Mounted at /products.
+CRUD for products, now actually hitting the database instead of the
+hardcoded list from earlier in the project.
 """
 from flask import Blueprint, jsonify, request
 
@@ -14,8 +14,9 @@ products_bp = Blueprint("products", __name__, url_prefix="/products")
 
 def _validate_product_payload(data, *, partial=False):
     """
-    Shared validation for create (partial=False) and update (partial=True).
-    Returns (errors: list[str], cleaned: dict).
+    Checks the incoming data before we save it. Used by both create and
+    update -- for update (partial=True) fields are optional since you
+    might only be changing one thing.
     """
     errors = []
     cleaned = {}
@@ -66,14 +67,14 @@ def _validate_product_payload(data, *, partial=False):
 
 @products_bp.get("")
 def list_products():
-    """GET /products -> all products as JSON."""
+    """Return every product."""
     products = Product.query.all()
     return jsonify([p.to_dict() for p in products]), 200
 
 
 @products_bp.get("/<int:product_id>")
 def get_product(product_id):
-    """GET /products/<id> -> matching product, or 404 JSON."""
+    """Get one product by id."""
     product = db.session.get(Product, product_id)
     if product is None:
         return jsonify({"error": f"Product {product_id} not found"}), 404
@@ -82,10 +83,7 @@ def get_product(product_id):
 
 @products_bp.post("")
 def create_product():
-    """
-    POST /products
-    Body (JSON): { category_id, product_name, sku, price, stock_quantity? }
-    """
+    """Create a product. stock_quantity defaults to 0 if not given."""
     data = request.get_json(silent=True) or {}
     errors, cleaned = _validate_product_payload(data, partial=False)
     if errors:
@@ -108,7 +106,7 @@ def create_product():
 
 @products_bp.put("/<int:product_id>")
 def update_product(product_id):
-    """PUT /products/<id> -> update any subset of fields."""
+    """Update a product. You can send just the fields you want to change."""
     product = db.session.get(Product, product_id)
     if product is None:
         return jsonify({"error": f"Product {product_id} not found"}), 404
@@ -136,11 +134,7 @@ def update_product(product_id):
 
 @products_bp.delete("/<int:product_id>")
 def delete_product(product_id):
-    """
-    DELETE /products/<id>
-    Blocked (409) if the product is referenced by any order whose
-    status isn't cancelled -- i.e. it still has "active" orders.
-    """
+    """Delete a product -- blocked if it's in an order that's not cancelled."""
     product = db.session.get(Product, product_id)
     if product is None:
         return jsonify({"error": f"Product {product_id} not found"}), 404

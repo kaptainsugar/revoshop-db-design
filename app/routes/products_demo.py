@@ -1,16 +1,14 @@
 """
-Warm-up routes: hardcoded product data, NO database involved yet.
-
-Satisfies: "A minimal Flask app with hardcoded product routes
-(warm-up, no DB yet)." Keys mirror the real `products` table naming
-(product_id, product_name, price) for consistency with the rest of the app.
+This was my very first version of the product routes, from before I
+had a database connected -- just a hardcoded Python list standing in
+for real data. Kept here as a reminder of where this started.
+Not used anymore, see products.py for the real version.
 """
 from flask import Blueprint, jsonify
 
 products_demo_bp = Blueprint("products_demo", __name__, url_prefix="/products")
 
-# Hardcoded list of dictionaries, same catalog as seed.sql, so the demo
-# data and the real seeded data agree with each other.
+# same products as seed.sql, just typed out here directly
 HARDCODED_PRODUCTS = [
     {"product_id": 1, "product_name": "Wireless Mechanical Keyboard", "price": 750000},
     {"product_id": 2, "product_name": "USB-C Multiport Hub", "price": 320000},
@@ -23,13 +21,13 @@ HARDCODED_PRODUCTS = [
 
 @products_demo_bp.get("")
 def list_products():
-    """GET /products -> full hardcoded list as JSON."""
+    """Return the hardcoded list."""
     return jsonify(HARDCODED_PRODUCTS), 200
 
 
 @products_demo_bp.get("/<int:product_id>")
 def get_product(product_id):
-    """GET /products/<id> -> matching hardcoded product, or 404 JSON."""
+    """Find one product in the hardcoded list by id."""
     product = next(
         (p for p in HARDCODED_PRODUCTS if p["product_id"] == product_id), None
     )

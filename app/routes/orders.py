@@ -1,9 +1,11 @@
 """
-Order CRUD. Mounted at /orders.
+CRUD for orders. This one's the most complex table since an order
+is connected to a user, and connected to many products through the
+order_items table.
 
-Module 2 doesn't cover session/token auth -- per the brief, the client
-sends `user_id` in the request body/params to identify the "logged-in
-user", the same pattern used for every other POST/PUT endpoint.
+Since we don't have real login sessions, the client just sends
+user_id directly (same as the other routes) to say who the order
+belongs to.
 """
 from flask import Blueprint, jsonify, request
 
@@ -20,11 +22,7 @@ ALLOWED_STATUSES = {"pending", "paid", "shipped", "completed", "cancelled"}
 
 @orders_bp.get("")
 def list_orders():
-    """
-    GET /orders?user_id=<id>
-    Lists all orders belonging to the given user ("current" user, sent
-    as a query param since there's no session/token auth in this module).
-    """
+    """List all orders for one user. user_id comes from the URL (?user_id=)."""
     raw_user_id = request.args.get("user_id")
     if not raw_user_id:
         return jsonify({"error": "user_id query param is required"}), 400
@@ -42,7 +40,7 @@ def list_orders():
 
 @orders_bp.get("/<int:order_id>")
 def get_order(order_id):
-    """GET /orders/<id> -> order with its items and product details."""
+    """Get one order, including the products inside it."""
     order = db.session.get(Order, order_id)
     if order is None:
         return jsonify({"error": f"Order {order_id} not found"}), 404
@@ -77,13 +75,11 @@ def get_order(order_id):
 @orders_bp.post("")
 def create_order():
     """
-    POST /orders
-    Body (JSON): {
-      "user_id": int,
-      "items": [ { "product_id": int, "quantity": int }, ... ]
-    }
-    Creates the order + its order_items in one transaction, pricing each
-    line at the product's *current* price, and decrements stock.
+    Place a new order. Body needs user_id and a list of items, like:
+    "items": [{"product_id": 1, "quantity": 2}, ...]
+
+    We lock in the product's price right now (so if the price changes
+    later, old orders don't change), and reduce stock_quantity.
     """
     data = request.get_json(silent=True) or {}
     user_id = data.get("user_id")
@@ -113,8 +109,8 @@ def create_order():
     if errors:
         return jsonify({"error": "validation failed", "details": errors}), 400
 
-    # Resolve products and check stock up front, so we fail before writing
-    # anything if any line item is invalid.
+    # check that every product exists and has enough stock BEFORE we
+    # start saving anything, so we don't end up with a half-created order
     resolved = []
     for item in items:
         product = db.session.get(Product, item["product_id"])
@@ -137,7 +133,7 @@ def create_order():
 
     order = Order(user_id=user_id, order_status="pending", total_amount=total_amount)
     db.session.add(order)
-    db.session.flush()  # assigns order.order_id without committing yet
+    db.session.flush()  # this gives us order.order_id early, before the final commit
 
     for product, quantity in resolved:
         db.session.execute(
@@ -157,10 +153,9 @@ def create_order():
 @orders_bp.put("/<int:order_id>")
 def update_order(order_id):
     """
-    PUT /orders/<id>
-    Body (JSON): { "order_status": str }
-    Only the status is mutable post-creation; line items aren't editable
-    here (that would need its own stock-adjustment logic).
+    Update an order's status (pending/paid/shipped/completed/cancelled).
+    We only let the status change here -- editing the items themselves
+    would mean re-doing the stock math, so that's out of scope for now.
     """
     order = db.session.get(Order, order_id)
     if order is None:
@@ -190,7 +185,7 @@ def update_order(order_id):
 
 @orders_bp.delete("/<int:order_id>")
 def delete_order(order_id):
-    """DELETE /orders/<id> -> deletes the order and its order_items (cascade)."""
+    """Delete an order. The order_items get deleted automatically with it."""
     order = db.session.get(Order, order_id)
     if order is None:
         return jsonify({"error": f"Order {order_id} not found"}), 404

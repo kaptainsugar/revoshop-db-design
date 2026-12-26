@@ -1,10 +1,11 @@
 """
-Auth routes.
+Login route.
 
-Module 2 doesn't require session/token auth (JWT is optional/exploratory
-only) -- this just checks email+password against the stored hash and
-returns the user. Downstream endpoints (orders) take user_id directly in
-the request body/params instead of a real auth token, per the brief.
+We're not doing real session/token login yet (that's an extra topic,
+not required this module), so this just checks the email + password
+against the hashed password in the DB and sends back the user if it
+matches. Other routes (like orders) just take user_id directly instead
+of reading it from a login session.
 """
 from flask import Blueprint, jsonify, request
 from werkzeug.security import check_password_hash
@@ -16,11 +17,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 @auth_bp.post("/login")
 def login():
-    """
-    POST /auth/login
-    Body (JSON): { "email": str, "password": str }
-    Returns the user (no password) on success, 401 on bad credentials.
-    """
+    """Check email + password, return the user if it's correct."""
     data = request.get_json(silent=True) or {}
     email = data.get("email")
     password = data.get("password")
